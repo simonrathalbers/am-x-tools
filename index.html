@@ -87,8 +87,6 @@ button.add{white-space:nowrap;color:var(--accent);border-color:var(--accent)}
  <div class="g">
   <label class="full">Make, model and length <span class="req">*</span><input data-k="veh" placeholder="e.g. Toyota Proace L3"></label>
   <label class="full">VIN / chassis number<input data-k="vin" maxlength="25" spellcheck="false" autocapitalize="characters" autocomplete="off" placeholder="registration certificate, field E" style="font-family:Consolas,monospace;letter-spacing:.04em"></label>
-  <label>Registration plate<input data-k="plate" autocapitalize="characters" autocomplete="off"></label>
-  <label>First registration<input data-k="reg1" type="date"></label>
   <label>Roof height<select data-k="H"><option value="">– choose –</option><option>H1</option><option>H2</option><option>H3</option><option value="unknown">Don't know</option></select></label>
   <label>Sliding door <span class="req">*</span><select data-k="door"><option value="">– choose –</option><option value="R">Right side</option><option value="L">Left side</option><option value="L and R">Both sides</option><option value="none">No sliding door</option></select></label>
   <label>Rear wheels <span class="req">*</span><select data-k="rw"><option value="unknown">– choose –</option><option value="single">Single (1 wheel each side)</option><option value="twin">Twin (2 wheels each side)</option></select></label>
@@ -226,7 +224,7 @@ try { if (location.hash.startsWith("#p=")) Object.assign(P, JSON.parse(unb64u(lo
 const KEY = "amx_meas_" + (P.quote || P.veh || "blank");
 
 function blank(){ return {company:P.customer||"", contact:P.contact||"", phone:"", email:"", custRef:P.custRef||"",
- veh:P.veh||"", vin:P.vin||"", plate:P.plate||"", reg1:P.reg1||"", H:P.H||"", door:P.door||"", rw:P.rw||"unknown", wb:P.wb||"", existing:"",
+ veh:P.veh||"", vin:P.vin||"", H:P.H||"", door:P.door||"", rw:P.rw||"unknown", wb:P.wb||"", existing:"",
  meas:Object.fromEntries(MEAS.map(([k]) => [k, ""])), notes:"", measuredBy:"", date:today()}; }
 let D = blank();
 try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) { D = Object.assign(blank(), s); D.meas = Object.assign(blank().meas, s.meas || {}); } } catch(e){}
@@ -312,7 +310,7 @@ const doorTxt = d => ({R:"right", L:"left", "L and R":"both sides", none:"none"}
 function text(v){
  const L = [`Load floor measurements${v.quote ? " – quote " + v.quote : ""}`, "",
   `Company: ${v.company}`, `Contact: ${v.contact}, ${[v.phone, v.email].filter(Boolean).join(", ")}`, v.custRef ? `Reference: ${v.custRef}` : "",
-  `Van: ${v.veh}`, `VIN: ${v.vin || "-"}   Plate: ${v.plate || "-"}   First reg.: ${v.reg1 || "-"}`,
+  `Van: ${v.veh}`, `VIN: ${v.vin || "-"}`,
   `Roof: ${v.H || "-"}   Sliding door: ${doorTxt(v.door)}   Rear wheels: ${v.rw}   Wheelbase: ${v.wb || "-"} mm`,
   `Existing floor/lining: ${v.existing || "-"}`, "", "Measurements (mm):",
   ...MEAS.map(([k,t]) => `${k}  ${t}: ${v.meas[k] !== "" ? v.meas[k] : "?"}`), "",
@@ -331,7 +329,7 @@ table{border-collapse:collapse;width:100%}td{border:1px solid #cfd7e2;padding:4p
 svg{max-width:560px;width:100%;height:auto}figure{margin:0 0 14px;break-inside:avoid}figure img{max-width:100%;border:1px solid #cfd7e2}figcaption{color:#5a6779;font-size:13px}
 .bad{color:#c1272d;font-weight:700}.warn{color:#a06c00}</style></head><body>
 <h1>Load floor measurements${v.quote ? " – quote " + esc(v.quote) : ""}</h1><p>Sent ${esc(v.sent.slice(0,16).replace("T"," "))} by ${esc(v.contact)}${v.company ? ", " + esc(v.company) : ""}</p>
-<table>${row("Phone / e-mail", [v.phone, v.email].filter(Boolean).join(", "))}${row("Reference", v.custRef)}${row("Van", v.veh)}${row("VIN", v.vin)}${row("Registration plate", v.plate)}${row("First registration", v.reg1)}
+<table>${row("Phone / e-mail", [v.phone, v.email].filter(Boolean).join(", "))}${row("Reference", v.custRef)}${row("Van", v.veh)}${row("VIN", v.vin)}
 ${row("Roof height", v.H)}${row("Sliding door", doorTxt(v.door))}${row("Rear wheels", v.rw)}${row("Wheelbase (mm)", v.wb)}${row("Existing floor / lining", v.existing)}${row("Notes", v.notes)}${row("Measured by / date", (v.measuredBy||"-") + " / " + (v.date||"-"))}</table>
 <h2>Measurements (mm)</h2>${measDiagram(true)}
 <table class="ms">${MEAS.map(([k,t]) => `<tr><td>${k}</td><td>${esc(t)}</td><td>${esc(v.meas[k] !== "" ? v.meas[k] : "?")}</td></tr>`).join("")}</table>
